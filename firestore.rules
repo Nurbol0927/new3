@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Редактирование разрешено только в документе этой группы.
+    // Каждый посетитель сайта автоматически входит анонимно через Firebase Auth.
+    match /groups/pdao-9-1-25 {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null
+        && request.resource.data.group == "ПДАо (9)-1-25 (29)"
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.lessons is list
+        && request.resource.data.lessons.size() <= 200
+        && request.resource.data.library is list
+        && request.resource.data.library.size() <= 100;
+      allow delete: if false;
+    }
+  }
+}

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0d14">
+  <meta name="description" content="Расписание, конструктор уроков, QR кабинетов, AVN и список группы ПДАо (9)-1-25.">
+  <title>Group Portal · ПДАо (9)-1-25</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <a class="brand" href="#schedule" aria-label="Group Portal">
+      <span class="brand-mark">GP</span>
+      <span class="brand-copy"><span class="eyebrow">GROUP PORTAL</span><strong>ПДАо (9)-1-25</strong></span>
+    </a>
+    <div class="header-actions">
+      <span class="save-status" id="saveStatus"><i></i>Загружено</span>
+      <button class="icon-button" id="themeToggle" aria-label="Сменить тему" title="Сменить тему">☼</button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <section class="week-banner" aria-live="polite">
+      <div class="week-copy">
+        <span class="eyebrow">НЕДЕЛЯ ПО КАЛЕНДАРЮ</span>
+        <div class="week-line"><span id="weekBadge" class="week-badge">…</span><span id="weekDates" class="week-dates"></span></div>
+        <p id="weekCaption" class="week-caption">Чёрная неделя начинается 30 ноября 2026 года.</p>
+      </div>
+      <div class="week-nav">
+        <button class="quiet-button" id="prevWeek" aria-label="Предыдущая неделя">‹</button>
+        <button class="quiet-button today-button" id="goCurrentWeek">Сегодня</button>
+        <button class="quiet-button" id="nextWeek" aria-label="Следующая неделя">›</button>
+      </div>
+    </section>
+
+    <nav class="desktop-tabs" aria-label="Разделы сайта">
+      <button class="nav-tab active" data-view="schedule"><span>▦</span> Расписание</button>
+      <button class="nav-tab" data-view="builder"><span>✣</span> Конструктор</button>
+      <button class="nav-tab" data-view="rooms"><span>▧</span> Кабинеты QR</button>
+      <button class="nav-tab" data-view="accounts"><span>⌁</span> AVN</button>
+      <button class="nav-tab" data-view="group"><span>☷</span> Группа</button>
+    </nav>
+
+    <section id="view-schedule" class="view active">
+      <div class="section-heading">
+        <div><span class="eyebrow">УЧЕБНАЯ НЕДЕЛЯ</span><h1>Расписание</h1><p class="subheading">Все пары на выбранную неделю</p></div>
+        <div class="schedule-heading-actions">
+          <label class="search-box"><span>⌕</span><input id="lessonSearch" type="search" placeholder="Поиск по парам…" autocomplete="off"></label>
+          <button class="primary-button schedule-edit-button" id="goBuilderButton">✣ Изменить расписание</button>
+        </div>
+      </div>
+      <div class="day-strip" id="dayStrip" aria-label="Выбор дня"></div>
+      <div id="scheduleContent" class="schedule-content"></div>
+      <p class="source-note" id="scheduleNote"></p>
+    </section>
+
+    <section id="view-builder" class="view">
+      <div class="section-heading builder-heading">
+        <div><span class="eyebrow">СОБЕРИ РАСПИСАНИЕ</span><h1>Конструктор уроков</h1><p class="subheading">Выбери урок, день и цвет недели — готово.</p></div>
+      </div>
+
+      <div id="collabNotice" class="collab-notice local-mode">
+        <span class="collab-dot"></span>
+        <div><strong id="collabTitle">Локальный режим</strong><p id="collabText">Чтобы каждый участник мог менять одно общее расписание, подключи Firebase по инструкции. Пока правки видны только в этом браузере.</p></div>
+      </div>
+      <div class="lego-intro">
+        <div class="lego-icon">✣</div>
+        <div><strong>Выбери готовый предмет — кабинет уже прикреплён</strong><p>Предмет, преподаватель и постоянный кабинет подставляются из библиотеки. В форме размещения выбирай только день, цвет недели и номер пары. Кабинет меняется в карточке самого предмета, а не каждый раз заново.</p></div>
+      </div>
+      <div class="quick-steps" aria-label="Как добавить пару">
+        <span><b>1</b> Предмет</span><i>→</i><span><b>2</b> День</span><i>→</i><span><b>3</b> Неделя</span><i>→</i><span><b>✓</b> Готово</span>
+      </div>
+
+      <div class="builder-actions">
+        <button class="primary-button" id="addTemplateButton"><span>＋</span> Создать новый урок</button>
+        <button class="secondary-button" id="exportDataButton"><span>↓</span> Экспорт для GitHub</button>
+        <label class="secondary-button import-button"><span>↑</span> Импорт JSON<input id="importDataInput" type="file" accept=".json,application/json"></label>
+      </div>
+      <div class="publish-note"><span class="publish-icon">↗</span><p><strong>Общий режим:</strong> после настройки Firebase изменения будут автоматически появляться у всех участников в реальном времени. Экспорт JSON оставлен как резервная копия и способ переноса данных.</p></div>
+
+      <div class="library-header">
+        <div><span class="eyebrow">ШАГ 1</span><h2>Библиотека уроков</h2><p>Уроки, которые можно добавлять в расписание сколько угодно раз.</p></div>
+        <span class="count-chip" id="libraryCount">0 уроков</span>
+      </div>
+      <label class="search-box library-search"><span>⌕</span><input id="librarySearch" type="search" placeholder="Найти урок в библиотеке…" autocomplete="off"></label>
+      <div id="libraryGrid" class="library-grid"></div>
+
+      <div class="placements-section">
+        <div class="library-header">
+          <div><span class="eyebrow">ШАГ 2</span><h2>Уже добавленные пары</h2><p>Нажми «Изменить», чтобы исправить любую пару или её неделю.</p></div>
+        </div>
+        <div class="filter-pills" id="placementFilters">
+          <button class="filter-pill active" data-filter="all">Все</button>
+          <button class="filter-pill" data-filter="black">Чёрная</button>
+          <button class="filter-pill" data-filter="white">Белая</button>
+          <button class="filter-pill" data-filter="both">Каждую</button>
+        </div>
+        <div id="placementsList" class="placements-list"></div>
+      </div>
+
+      <details class="data-help">
+        <summary>Как публиковать изменения через GitHub?</summary>
+        <ol>
+          <li>Нажми <b>«Экспорт для GitHub»</b> — скачается файл <code>schedule-data.json</code>.</li>
+          <li>Открой свой GitHub-репозиторий и загрузи этот файл в ту же папку, где лежит <code>index.html</code>.</li>
+          <li>Подтверди замену старого <code>schedule-data.json</code> и нажми Commit changes.</li>
+          <li>После публикации обнови сайт. Остальные увидят новое расписание.</li>
+        </ol>
+        <p>Локальные правки сохраняются в этом браузере. Экспорт — это шаг для публикации общей версии.</p>
+        <button id="resetLocalButton" class="danger-button">Сбросить локальные изменения и загрузить версию сайта</button>
+      </details>
+    </section>
+
+    <section id="view-rooms" class="view">
+      <div class="section-heading"><div><span class="eyebrow">УК №6А</span><h1>Кабинеты и QR</h1><p class="subheading">Нажми на карточку, чтобы открыть QR крупно.</p></div><label class="search-box"><span>⌕</span><input id="roomSearch" type="search" placeholder="Найти кабинет…" autocomplete="off"></label></div>
+      <div id="roomsGrid" class="rooms-grid"></div>
+    </section>
+
+    <section id="view-accounts" class="view">
+      <div class="section-heading"><div><span class="eyebrow">ДОСТУП К AVN</span><h1>AVN логины</h1><p class="subheading">Логины действующих студентов. Паролей нет.</p></div><label class="search-box"><span>⌕</span><input id="accountSearch" type="search" placeholder="Имя или логин…" autocomplete="off"></label></div>
+      <div class="account-summary"><strong id="accountCount">0</strong><span>действующих аккаунтов</span><span class="summary-divider"></span><span>Без паролей</span></div>
+      <div id="accountsGrid" class="accounts-grid"></div>
+      <p class="privacy-note">Логины размещены по предоставленному списку для использования внутри группы.</p>
+    </section>
+
+    <section id="view-group" class="view">
+      <div class="section-heading"><div><span class="eyebrow">ДЕЙСТВУЮЩИЕ СТУДЕНТЫ</span><h1>Список группы</h1><p class="subheading">Скопируй имя отдельно или весь список.</p></div><label class="search-box"><span>⌕</span><input id="memberSearch" type="search" placeholder="Найти студента…" autocomplete="off"></label></div>
+      <div class="group-toolbar"><div class="account-summary"><strong id="memberCount">0</strong><span>студентов</span></div><button id="copyAllMembers" class="copy-all-button">Копировать весь список</button></div>
+      <div id="membersGrid" class="members-grid"></div>
+    </section>
+  </main>
+
+  <nav class="mobile-nav" aria-label="Нижняя навигация">
+    <button class="mobile-tab active" data-view="schedule"><span>▦</span><small>Пары</small></button>
+    <button class="mobile-tab" data-view="builder"><span>✣</span><small>Конструктор</small></button>
+    <button class="mobile-tab" data-view="rooms"><span>▧</span><small>QR</small></button>
+    <button class="mobile-tab" data-view="accounts"><span>⌁</span><small>AVN</small></button>
+    <button class="mobile-tab" data-view="group"><span>☷</span><small>Группа</small></button>
+  </nav>
+
+  <div id="lessonModal" class="modal-backdrop" hidden>
+    <section class="editor-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-grabber"></div>
+      <div class="modal-heading"><div><span class="eyebrow" id="modalEyebrow">ДОБАВЛЕНИЕ ПАРЫ</span><h2 id="modalTitle">Поставить урок в расписание</h2><p id="modalDescription">Выбери день и неделю, куда поставить эту пару.</p></div><button id="closeLessonModal" class="modal-close" aria-label="Закрыть">×</button></div>
+      <form id="lessonForm">
+        <div id="placementFields">
+          <div class="modal-library-picker">
+            <div class="field-label"><span class="step-label"><b>1</b> Выбери предмет из библиотеки</span></div>
+            <label class="search-box modal-library-search"><span>⌕</span><input id="modalLibrarySearch" type="search" placeholder="Найти предмет…" autocomplete="off"></label>
+            <div id="modalLibraryGrid" class="modal-library-grid"></div>
+          </div>
+          <div class="picked-template" id="pickedTemplateSummary">
+            <span class="picked-template-icon">✣</span>
+            <div><small>ВЫБРАННЫЙ УРОК</small><strong id="pickedSubject">Сначала выбери предмет</strong><span id="pickedMeta">Преподаватель</span></div>
+          </div>
+          <div class="fixed-room-row"><span>Постоянный кабинет</span><strong id="pickedRoom">Выбери предмет</strong><small>Кабинет прикреплён к карточке предмета и автоматически подставляется в расписание.</small></div>
+          <div hidden aria-hidden="true"><input id="fieldStart" type="time" value="13:00"><input id="fieldEnd" type="time" value="14:20"></div>
+          <div class="field-label"><span class="step-label"><b>2</b> Выбери день</span><div class="choice-grid day-choices" id="dayChoices"></div></div>
+          <div class="field-label"><span class="step-label"><b>3</b> Выбери неделю</span><div class="choice-grid week-choices" id="weekChoices"><button type="button" data-week="black" class="choice black-choice">● Чёрная</button><button type="button" data-week="white" class="choice white-choice">○ Белая</button><button type="button" data-week="both" class="choice both-choice">↻ Каждую</button></div></div>
+          <div class="field-label"><span class="step-label"><b>4</b> Время пары</span><div class="choice-grid time-choices" id="timeChoices"></div></div>
+          <label class="review-check"><input id="fieldReview" type="checkbox"><span>Пометить пару как «Проверить»</span></label>
+        </div>
+        <div id="templateFields" hidden>
+          <label class="field-label">Название урока<input id="templateSubject" type="text" maxlength="120" placeholder="Название предмета"></label>
+          <label class="field-label">Преподаватель по умолчанию<input id="templateTeacher" type="text" maxlength="120" placeholder="ФИО преподавателя"></label>
+          <div class="form-row"><label class="field-label">Обычное начало<input id="templateStart" type="time" value="13:00"></label><label class="field-label">Обычный конец<input id="templateEnd" type="time" value="14:20"></label></div>
+          <label class="field-label">Обычный кабинет<input id="templateRoom" type="text" maxlength="40" list="roomOptions" placeholder="Можно оставить пустым"></label>
+          <datalist id="roomOptions"></datalist>
+          <p class="form-tip">Кабинет и преподаватель закреплены за этим предметом. При выборе предмета для новой пары они подставятся автоматически. Изменение кабинета здесь обновит его у всех пар этого предмета.</p>
+        </div>
+        <div class="modal-actions"><button type="button" id="deleteLessonButton" class="danger-button" hidden>Удалить пару</button><button type="button" id="cancelModalButton" class="secondary-button">Отмена</button><button type="submit" id="saveLessonButton" class="primary-button">Добавить в расписание</button></div>
+      </form>
+    </section>
+  </div>
+
+  <div id="qrOverlay" class="qr-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="qrOverlayTitle">
+    <div class="qr-overlay-top"><button class="qr-back" id="closeQr" aria-label="Закрыть QR">←</button><div><span class="eyebrow">QR-КОД КАБИНЕТА</span><h2 id="qrOverlayTitle">Кабинет 528</h2></div></div>
+    <div class="qr-center"><img id="largeQr" src="" alt="QR-код кабинета"><p id="qrOverlayDescription">УК №6а</p></div>
+    <a id="downloadQr" class="secondary-button download-qr" href="" download>Скачать QR-код</a>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="schedule.js"></script>
+  <script src="firebase-config.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
